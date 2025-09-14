@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fitness App Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Chart.js for BMI sparkline -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Protect -->
+  <script>
+    if (!localStorage.getItem("token")) {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <!-- Top Navigation -->
+  <div class="ui inverted menu">
+    <div class="menu-toggle">☰</div>
+    <div class="menu-links">
+      <a class="item" href="index.html">Home</a>
+      <a class="item" href="pages/profile.html">Profile</a>
+      <a class="item" href="pages/nutrition.html">Nutrition</a>
+      <a class="item" href="pages/workout.html">Workout</a>
+      <a class="item" href="pages/progress.html">Progress</a>
+      <a class="item" href="pages/custom-exercise.html">Custom Exercise</a>
+    </div>
+    <div class="right menu">
+      <a class="item" id="logoutLink">Logout</a>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="ui container" style="margin-top: 2em;">
+    <h2 class="ui header">
+      <i class="heartbeat icon"></i>
+      <span class="content">
+        Welcome Back, <span id="displayName">Athlete</span>!
+        <span class="sub header">Here’s your fitness snapshot for today.</span>
+      </span>
+    </h2>
+
+    <!-- Overview Grid -->
+    <div class="ui four column stackable grid" style="margin-top: 2em;">
+      <div class="column">
+        <div class="ui teal statistic">
+          <div class="value" id="caloriesBurned">0</div>
+          <div class="label">Calories Burned</div>
+        </div>
+      </div>
+      <div class="column">
+        <div class="ui blue statistic">
+          <div class="value" id="stepsToday">0</div>
+          <div class="label">Steps Today</div>
+        </div>
+      </div>
+      <div class="column">
+        <div class="ui orange statistic">
+          <div class="value" id="weeklyGoal">0%</div>
+          <div class="label">Weekly Goal</div>
+        </div>
+      </div>
+      <!-- ✅ BMI Column -->
+      <div class="column">
+        <div class="ui purple statistic">
+          <div class="value" id="bmiValue">0</div>
+          <div class="label">BMI <span id="bmiTrend"></span></div>
+        </div>
+        <canvas id="bmiChart" height="40"></canvas>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <h3 class="ui dividing header" style="margin-top: 3em;">Quick Access</h3>
+    <div class="ui four stackable cards">
+      <a class="card" href="pages/workout.html">
+        <div class="content">
+          <div class="header"><i class="dumbbell icon"></i> Workout</div>
+          <div class="description">Track today’s workout routine.</div>
+        </div>
+      </a>
+      <a class="card" href="pages/nutrition.html">
+        <div class="content">
+          <div class="header"><i class="food icon"></i> Nutrition</div>
+          <div class="description">Log meals and monitor diet plan.</div>
+        </div>
+      </a>
+      <a class="card" href="pages/progress.html">
+        <div class="content">
+          <div class="header"><i class="chart line icon"></i> Progress</div>
+          <div class="description">See your fitness journey.</div>
+        </div>
+      </a>
+      <a class="card" href="pages/custom-exercise.html">
+        <div class="content">
+          <div class="header"><i class="plus icon"></i> Custom Exercise</div>
+          <div class="description">Create new workout types.</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Motivation -->
+    <div class="ui segment" style="margin-top: 3em;">
+      <h4 class="ui header"><i class="quote left icon"></i> Daily Motivation</h4>
+      <p>"Success in the gym is 90% showing up. Keep pushing forward!"</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ui inverted vertical footer segment" style="margin-top: 3em;">
+    <div class="ui center aligned container">
+      © 2025 Melvin Dacion
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    async function logoutUser() {
+      await logout();
+      window.location.href = "login.html";
+    }
+
+    async function loadBMITrend(profile) {
+      try {
+        const res = await fetch(`${API_URL}/api/bmi/latest`, { headers: authHeaders() });
+        const data = await res.json();
+
+        if (data.length > 0) {
+          const currentBMI = parseFloat(data[data.length - 1].bmi).toFixed(1);
+          document.getElementById("bmiValue").innerText = currentBMI;
+
+          if (data.length > 1) {
+            const prevBMI = parseFloat(data[data.length - 2].bmi).toFixed(1);
+            const trend = currentBMI - prevBMI;
+
+            if (trend > 0) {
+              document.getElementById("bmiTrend").innerHTML = `<i class="arrow up green icon"></i>`;
+            } else if (trend < 0) {
+              document.getElementById("bmiTrend").innerHTML = `<i class="arrow down red icon"></i>`;
+            } else {
+              document.getElementById("bmiTrend").innerHTML = `<i class="minus grey icon"></i>`;
+            }
+          }
+
+          // Sparkline
+          const ctx = document.getElementById("bmiChart").getContext("2d");
+          new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: data.map(d => new Date(d.created_at).toLocaleDateString()),
+              datasets: [{
+                data: data.map(d => d.bmi),
+                borderColor: "#a333c8",
+                backgroundColor: "rgba(163,51,200,0.1)",
+                tension: 0.3,
+                pointRadius: 3,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: { legend: { display: false } },
+              scales: { x: { display: false }, y: { display: false } }
+            }
+          });
+        } else if (profile.weightKg && profile.heightCm) {
+          // ✅ Fallback BMI if no history
+          const heightM = profile.heightCm / 100;
+          const bmi = profile.weightKg / (heightM * heightM);
+          document.getElementById("bmiValue").innerText = bmi.toFixed(1);
+          document.getElementById("bmiTrend").innerHTML = `<i class="info circle grey icon"></i>`;
+        } else {
+          document.getElementById("bmiValue").innerText = "N/A";
+        }
+      } catch (err) {
+        console.error("BMI fetch failed", err);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const profile = await getProfile();
+        document.getElementById("displayName").innerText =
+          profile.fullName || profile.displayName || "Athlete";
+
+        const progress = await getProgress();
+        document.getElementById("caloriesBurned").innerText = progress.totalCalories || 0;
+        document.getElementById("stepsToday").innerText = progress.totalSteps || 0;
+        document.getElementById("weeklyGoal").innerText =
+          progress.weeklyGoal ? progress.weeklyGoal + "%" : "0%";
+
+        // ✅ Load BMI with fallback
+        await loadBMITrend(profile);
+      } catch (err) {
+        localStorage.removeItem("token");
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Progress - Fitness App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Protect -->
+  <script>
+    if (!localStorage.getItem("token")) {
+      window.location.href = "../login.html";
+    }
+  </script>
+
+  <!-- Nav -->
+  <div class="ui inverted menu">
+    <div class="menu-toggle">☰</div>
+    <div class="menu-links">
+      <a class="item" href="../index.html">Home</a>
+      <a class="item" href="profile.html">Profile</a>
+      <a class="item" href="nutrition.html">Nutrition</a>
+      <a class="item" href="workout.html">Workout</a>
+      <a class="item" href="progress.html">Progress</a>
+      <a class="item" href="custom-exercise.html">Custom Exercise</a>
+    </div>
+    <div class="right menu">
+      <a class="item" id="logoutLink">Logout</a>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="ui container" style="margin-top:2em;">
+    <h2 class="ui header"><i class="chart line icon"></i>
+      <span class="content">Progress <span class="sub header">Your weekly overview</span></span>
+    </h2>
+
+    <canvas id="progressChart"></canvas>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ui inverted vertical footer segment" style="margin-top:3em;">
+    <div class="ui center aligned container">
+      © 2025 Melvin Dacion
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script>
+    async function logoutUser() {
+      await logout();
+      window.location.href = "../login.html";
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const progress = await getProgress();
+
+        const ctx = document.getElementById("progressChart").getContext("2d");
+        new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: progress.labels,
+            datasets: [
+              {
+                label: "Calories Burned",
+                data: progress.calories,
+                borderColor: "orange",
+                fill: false
+              },
+              {
+                label: "Workout Minutes",
+                data: progress.workoutMinutes,
+                borderColor: "blue",
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { position: "top" },
+              title: { display: true, text: "Weekly Progress" }
+            }
+          }
+        });
+      } catch (err) {
+        localStorage.removeItem("token");
+        window.location.href = "../login.html";
+      }
+    });
+  </script>
+</body>
+</html>

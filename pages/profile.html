@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile - Fitness App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- Protect -->
+  <script>
+    if (!localStorage.getItem("token")) {
+      window.location.href = "../login.html";
+    }
+  </script>
+
+  <!-- Nav -->
+  <div class="ui inverted menu">
+    <div class="menu-toggle">☰</div>
+    <div class="menu-links">
+      <a class="item" href="../index.html">Home</a>
+      <a class="item" href="profile.html">Profile</a>
+      <a class="item" href="nutrition.html">Nutrition</a>
+      <a class="item" href="workout.html">Workout</a>
+      <a class="item" href="progress.html">Progress</a>
+      <a class="item" href="custom-exercise.html">Custom Exercise</a>
+    </div>
+    <div class="right menu">
+      <a class="item" id="logoutLink">Logout</a>
+    </div>
+  </div>
+
+  <!-- Profile -->
+  <div class="ui container" style="margin-top: 2em;">
+    <h2 class="ui header"><i class="user icon"></i>
+      <span class="content">Profile <span class="sub header">Your personal details</span></span>
+    </h2>
+
+    <div class="ui stackable grid">
+      <!-- Profile picture + bio -->
+      <div class="four wide column">
+        <div class="ui card">
+          <div class="image">
+            <img id="profilePic" src="https://semantic-ui.com/images/avatar2/large/kristy.png" alt="Profile Picture">
+          </div>
+          <div class="content">
+            <a class="header" id="displayName">Loading...</a>
+            <div class="meta" id="bioText">Fitness Enthusiast</div>
+          </div>
+          <div class="extra content">
+            <input type="file" id="profilePicInput" accept="image/*">
+            <button class="ui tiny primary button" id="uploadBtn" style="margin-top:0.5em;">Upload</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile form -->
+      <div class="twelve wide column">
+        <form class="ui form" id="profileForm">
+          <div class="two fields">
+            <div class="field"><label>First Name</label><input type="text" id="firstName"></div>
+            <div class="field"><label>Last Name</label><input type="text" id="lastName"></div>
+          </div>
+          <div class="field"><label>Email</label><input type="email" id="email"></div>
+          <div class="three fields">
+            <div class="field"><label>Age</label><input type="number" id="age"></div>
+            <div class="field"><label>Weight (kg)</label><input type="number" id="weightKg"></div>
+            <div class="field"><label>Height (cm)</label><input type="number" id="heightCm"></div>
+          </div>
+          <button type="submit" class="ui primary button">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ui inverted vertical footer segment" style="margin-top:3em;">
+    <div class="ui center aligned container">
+      © 2025 Melvin Dacion
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script>
+    async function logoutUser() {
+      await logout();
+      window.location.href = "../login.html";
+    }
+
+    // Load profile values into form
+    async function loadProfile() {
+      try {
+        const profile = await getProfile();
+        document.getElementById("firstName").value = profile.firstName || "";
+        document.getElementById("lastName").value = profile.lastName || "";
+        document.getElementById("email").value = profile.email || "";
+        document.getElementById("age").value = profile.age || "";
+        document.getElementById("weightKg").value = profile.weightKg || "";
+        document.getElementById("heightCm").value = profile.heightCm || "";
+
+        document.getElementById("displayName").innerText =
+          (profile.firstName || "") + " " + (profile.lastName || "");
+        document.getElementById("bioText").innerText = profile.bio || "Fitness Enthusiast";
+        if (profile.profilePicUrl) {
+          document.getElementById("profilePic").src = profile.profilePicUrl;
+        }
+      } catch (err) {
+        localStorage.removeItem("token");
+        window.location.href = "../login.html";
+      }
+    }
+
+    // Save profile form
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const profile = {
+        firstName: document.getElementById("firstName").value || null,
+        lastName: document.getElementById("lastName").value || null,
+        email: document.getElementById("email").value || null,
+        age: document.getElementById("age").value ? parseInt(document.getElementById("age").value) : null,
+        weightKg: document.getElementById("weightKg").value ? parseFloat(document.getElementById("weightKg").value) : null,
+        heightCm: document.getElementById("heightCm").value ? parseInt(document.getElementById("heightCm").value) : null
+      };
+      await updateProfile(profile);
+      loadProfile();
+    });
+
+    // Upload + save profile picture
+    document.getElementById("uploadBtn").addEventListener("click", async () => {
+      const fileInput = document.getElementById("profilePicInput");
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const imageData = e.target.result; // base64 string
+          document.getElementById("profilePic").src = imageData;
+
+          // Save to DB
+          await updateProfile({ profilePicUrl: imageData });
+          alert("Profile picture updated!");
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", loadProfile);
+  </script>
+</body>
+</html>

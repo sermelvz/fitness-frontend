@@ -1,0 +1,134 @@
+﻿/* ================================
+   Global Styles
+================================ */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f9f9f9;
+  color: #333;
+}
+
+.ui.container {
+  margin-top: 2em;
+  margin-bottom: 2em;
+}
+
+/* ================================
+   Headers
+================================ */
+h2.ui.header {
+  margin-bottom: 1em;
+}
+
+h3.ui.dividing.header {
+  margin-top: 2em;
+}
+
+/* ================================
+   Navigation (Responsive Hamburger)
+================================ */
+.ui.inverted.menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5em 1em;
+}
+
+/* Hamburger toggle (hidden by default) */
+.menu-toggle {
+  display: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: white;
+  margin-left: auto;
+}
+
+/* Links container */
+.menu-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+/* Adjust Semantic UI menu item spacing */
+.ui.inverted.menu .item {
+  padding: 0.7em 1em;
+}
+
+/* Right menu stays at the end */
+.ui.inverted.menu .right.menu {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+/* ================================
+   Responsive Breakpoints
+================================ */
+@media (max-width: 768px) {
+  /* Hide the links and show hamburger */
+  .menu-links {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    background: #1b1c1d; /* match Semantic UI dark nav */
+    margin-top: 0.5em;
+  }
+
+  .menu-links.show {
+    display: flex;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .ui.inverted.menu {
+    flex-wrap: nowrap;
+  }
+
+  .ui.inverted.menu .item {
+    width: 100%;
+    text-align: center;
+  }
+
+  .ui.inverted.menu .right.menu {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.5em;
+  }
+}
+
+/* ================================
+   Forms and Inputs
+================================ */
+.ui.form input,
+.ui.form textarea {
+  border-radius: 6px !important;
+}
+
+.ui.primary.button {
+  border-radius: 6px !important;
+  transition: background 0.2s ease;
+}
+
+.ui.primary.button:hover {
+  background: #1678c2 !important;
+}
+
+/* ================================
+   Cards and Segments
+================================ */
+.ui.card,
+.ui.segment {
+  border-radius: 8px !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08) !important;
+}
+
+/* ================================
+   Charts
+================================ */
+#progressChart {
+  max-height: 400px;
+}

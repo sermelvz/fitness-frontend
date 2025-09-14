@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Custom Exercise - Fitness App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- Protect -->
+  <script>
+    if (!localStorage.getItem("token")) {
+      window.location.href = "../login.html";
+    }
+  </script>
+
+  <!-- Nav -->
+  <div class="ui inverted menu">
+    <div class="menu-toggle">☰</div>
+    <div class="menu-links">
+      <a class="item" href="../index.html">Home</a>
+      <a class="item" href="profile.html">Profile</a>
+      <a class="item" href="nutrition.html">Nutrition</a>
+      <a class="item" href="workout.html">Workout</a>
+      <a class="item" href="progress.html">Progress</a>
+      <a class="item" href="custom-exercise.html">Custom Exercise</a>
+    </div>
+    <div class="right menu">
+      <a class="item" id="logoutLink">Logout</a>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="ui container" style="margin-top:2em;">
+    <h2 class="ui header"><i class="plus icon"></i>
+      <span class="content">Custom Exercises <span class="sub header">Create your own</span></span>
+    </h2>
+
+    <!-- Form -->
+    <form class="ui form" id="customExerciseForm">
+      <div class="field"><label>Exercise Name</label><input type="text" id="exerciseName" required></div>
+      <div class="two fields">
+        <div class="field"><label>Category</label><input type="text" id="category"></div>
+        <div class="field"><label>Duration (minutes)</label><input type="number" id="duration"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="notes"></textarea></div>
+      <button type="submit" class="ui primary button">Save Exercise</button>
+    </form>
+
+    <h3 class="ui dividing header" style="margin-top:2em;">My Custom Exercises</h3>
+    <div id="exerciseList" class="ui relaxed divided list"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ui inverted vertical footer segment" style="margin-top:3em;">
+    <div class="ui center aligned container">
+      © 2025 Melvin Dacion
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script>
+    async function logoutUser() {
+      await logout();
+      window.location.href = "../login.html";
+    }
+
+    async function loadExercises() {
+      try {
+        const exercises = await getCustomExercises();
+        const list = document.getElementById("exerciseList");
+        list.innerHTML = "";
+        exercises.forEach(ex => {
+          const item = document.createElement("div");
+          item.classList.add("item");
+          item.innerHTML = `<i class="large plus circle middle aligned icon"></i>
+            <div class="content"><a class="header">${ex.name}</a>
+            <div class="description">${ex.category || "N/A"} - ${ex.duration || 0} mins<br>${ex.notes || ""}</div></div>`;
+          list.appendChild(item);
+        });
+      } catch (err) {
+        localStorage.removeItem("token");
+        window.location.href = "../login.html";
+      }
+    }
+
+    document.getElementById("customExerciseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const exercise = {
+        name: document.getElementById("exerciseName").value,
+        category: document.getElementById("category").value,
+        duration: parseInt(document.getElementById("duration").value) || 0,
+        notes: document.getElementById("notes").value
+      };
+      await addCustomExercise(exercise);
+      document.getElementById("customExerciseForm").reset();
+      loadExercises();
+    });
+
+    document.addEventListener("DOMContentLoaded", loadExercises);
+  </script>
+</body>
+</html>

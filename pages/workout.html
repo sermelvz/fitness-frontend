@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Workout - Fitness App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- Protect -->
+  <script>
+    if (!localStorage.getItem("token")) {
+      window.location.href = "../login.html";
+    }
+  </script>
+
+  <!-- Nav -->
+  <div class="ui inverted menu">
+    <div class="menu-toggle">☰</div>
+    <div class="menu-links">
+      <a class="item" href="../index.html">Home</a>
+      <a class="item" href="profile.html">Profile</a>
+      <a class="item" href="nutrition.html">Nutrition</a>
+      <a class="item" href="workout.html">Workout</a>
+      <a class="item" href="progress.html">Progress</a>
+      <a class="item" href="custom-exercise.html">Custom Exercise</a>
+    </div>
+    <div class="right menu">
+      <a class="item" id="logoutLink">Logout</a>
+    </div>
+  </div>
+
+  <!-- Container -->
+  <div class="ui container" style="margin-top: 2em;">
+    <h2 class="ui header"><i class="dumbbell icon"></i>
+      <span class="content">Workout <span class="sub header">Track your routines</span></span>
+    </h2>
+
+    <!-- Workout Form -->
+    <form class="ui form" id="workoutForm">
+      <div class="field"><label>Exercise Name</label><input type="text" id="exerciseName" required></div>
+      <div class="two fields">
+        <div class="field"><label>Sets</label><input type="number" id="sets" required></div>
+        <div class="field"><label>Reps</label><input type="number" id="reps" required></div>
+      </div>
+      <div class="field"><label>Weight (kg)</label><input type="number" id="weight"></div>
+      <button type="submit" class="ui primary button">Log Workout</button>
+    </form>
+
+    <h3 class="ui dividing header" style="margin-top: 2em;">My Workouts</h3>
+    <div id="workoutList" class="ui relaxed divided list"></div>
+
+    <!-- Preset Exercises -->
+    <h3 class="ui dividing header" style="margin-top: 2em;">Preset Exercises</h3>
+    <div id="presetList" class="ui three stackable cards"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ui inverted vertical footer segment" style="margin-top:3em;">
+    <div class="ui center aligned container">
+      © 2025 Melvin Dacion
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script>
+    async function logoutUser() {
+      await logout();
+      window.location.href = "../login.html";
+    }
+
+    // Load manually logged workouts
+    async function loadWorkouts() {
+      try {
+        const workouts = await getWorkouts();
+        const list = document.getElementById("workoutList");
+        list.innerHTML = "";
+        workouts.forEach(w => {
+          const item = document.createElement("div");
+          item.classList.add("item");
+          item.innerHTML = `<i class="large play circle middle aligned icon"></i>
+            <div class="content"><a class="header">${w.exerciseName}</a>
+            <div class="description">${w.sets} sets × ${w.reps} reps ${w.weightKg ? `@ ${w.weightKg} kg` : ""}</div></div>`;
+          list.appendChild(item);
+        });
+      } catch (err) {
+        localStorage.removeItem("token");
+        window.location.href = "../login.html";
+      }
+    }
+
+    // Save manual workout
+    document.getElementById("workoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const workout = {
+        exerciseName: document.getElementById("exerciseName").value,
+        sets: parseInt(document.getElementById("sets").value) || 0,
+        reps: parseInt(document.getElementById("reps").value) || 0,
+        weightKg: parseFloat(document.getElementById("weight").value) || 0
+      };
+      await addWorkout(workout);
+      document.getElementById("workoutForm").reset();
+      loadWorkouts();
+    });
+
+    // Load preset exercises
+    async function loadPresets() {
+      try {
+        const presets = await fetch(`${API_URL}/api/presets`, { headers: authHeaders() }).then(r=>r.json());
+        const list = document.getElementById("presetList");
+        list.innerHTML = "";
+        presets.forEach(p => {
+          const card = document.createElement("div");
+          card.classList.add("ui","card");
+          card.innerHTML = `
+            <div class="content">
+              <div class="header">${p.name}</div>
+              <div class="meta">${p.duration || 0} min • ${p.estimated_calories || 0} cal</div>
+              <div class="description">${p.description || ""}</div>
+            </div>
+            <div class="extra content" id="preset-controls-${p.id}">
+              <button class="ui tiny primary button startBtn" data-id="${p.id}" data-duration="${p.duration}">Start</button>
+            </div>`;
+          list.appendChild(card);
+        });
+
+        // Attach timer logic
+        document.querySelectorAll(".startBtn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            let duration = parseInt(btn.dataset.duration) || 1; // minutes
+            let secondsLeft = duration * 60;
+
+            const controls = document.getElementById(`preset-controls-${id}`);
+            controls.innerHTML = `
+              <span class="ui label" id="timer-${id}">${duration}:00</span>
+              <button class="ui tiny red button stopBtn" data-id="${id}">Stop</button>`;
+
+            const timerInterval = setInterval(() => {
+              secondsLeft--;
+              const min = Math.floor(secondsLeft / 60);
+              const sec = secondsLeft % 60;
+              document.getElementById(`timer-${id}`).innerText = `${min}:${sec < 10 ? "0" : ""}${sec}`;
+
+              if (secondsLeft <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById(`timer-${id}`).innerText = "✅ Completed!";
+
+                // Log preset as workout
+                fetch(`${API_URL}/api/presets/complete`, {
+                  method: "POST",
+                  headers: authHeaders(),
+                  body: JSON.stringify({ presetId: id })
+                }).then(() => loadWorkouts());
+              }
+            }, 1000);
+
+            // Stop/Cancel button logic
+            controls.querySelector(".stopBtn").addEventListener("click", () => {
+              clearInterval(timerInterval);
+              document.getElementById(`timer-${id}`).innerText = "❌ Cancelled";
+              controls.querySelector(".stopBtn").remove(); // remove stop button after cancel
+            });
+          });
+        });
+      } catch (err) {
+        console.error("Failed to load presets", err);
+      }
+    }
+
+    // Init page
+    document.addEventListener("DOMContentLoaded", () => {
+      loadWorkouts();
+      loadPresets();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nutrition - Fitness App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- Protect -->
+  <script>
+    if (!localStorage.getItem("token")) {
+      window.location.href = "../login.html";
+    }
+  </script>
+
+  <!-- Nav -->
+  <div class="ui inverted menu">
+    <div class="menu-toggle">☰</div>
+    <div class="menu-links">
+      <a class="item" href="../index.html">Home</a>
+      <a class="item" href="profile.html">Profile</a>
+      <a class="item" href="nutrition.html">Nutrition</a>
+      <a class="item" href="workout.html">Workout</a>
+      <a class="item" href="progress.html">Progress</a>
+      <a class="item" href="custom-exercise.html">Custom Exercise</a>
+    </div>
+    <div class="right menu">
+      <a class="item" id="logoutLink">Logout</a>
+    </div>
+  </div>
+
+  <!-- Nutrition -->
+  <div class="ui container" style="margin-top: 2em;">
+    <h2 class="ui header"><i class="food icon"></i>
+      <span class="content">Nutrition <span class="sub header">Track your meals</span></span>
+    </h2>
+
+    <!-- Form -->
+    <form class="ui form" id="nutritionForm">
+      <div class="field"><label>Meal Name</label><input type="text" id="mealName" placeholder="Breakfast" required></div>
+      <div class="field"><label>Food Description</label><input type="text" id="foodDescription" placeholder="Oatmeal" required></div>
+      <div class="two fields">
+        <div class="field"><label>Protein (g)</label><input type="number" id="protein" placeholder="20"></div>
+        <div class="field"><label>Fat (g)</label><input type="number" id="fat" placeholder="10"></div>
+      </div>
+      <button type="submit" class="ui primary button">Save Nutrition</button>
+    </form>
+
+    <h3 class="ui dividing header" style="margin-top: 2em;">My Meals</h3>
+    <div id="mealList" class="ui relaxed divided list"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ui inverted vertical footer segment" style="margin-top:3em;">
+    <div class="ui center aligned container">
+      © 2025 Melvin Dacion
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script>
+    async function logoutUser() {
+      await logout();
+      window.location.href = "../login.html";
+    }
+
+    async function loadMeals() {
+      try {
+        const meals = await getFoodEntries();
+        const list = document.getElementById("mealList");
+        list.innerHTML = "";
+        meals.forEach(meal => {
+          const item = document.createElement("div");
+          item.classList.add("item");
+          item.innerHTML = `<strong>${meal.name}</strong> (${meal.mealType || "Meal"})<br>
+            Protein: ${meal.proteinGrams || 0} g, Fat: ${meal.fatGrams || 0} g`;
+          list.appendChild(item);
+        });
+      } catch (err) {
+        localStorage.removeItem("token");
+        window.location.href = "../login.html";
+      }
+    }
+
+    document.getElementById("nutritionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const food = {
+        name: document.getElementById("foodDescription").value,
+        mealType: document.getElementById("mealName").value,
+        proteinGrams: parseInt(document.getElementById("protein").value) || 0,
+        fatGrams: parseInt(document.getElementById("fat").value) || 0
+      };
+      await addFoodEntry(food);
+      document.getElementById("nutritionForm").reset();
+      loadMeals();
+    });
+
+    document.addEventListener("DOMContentLoaded", loadMeals);
+  </script>
+</body>
+</html>
