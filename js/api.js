@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5068"; // backend API base
+const API_URL = "https://fitness-api.onrender.com"; // backend API base
 
 function getToken() {
     return localStorage.getItem("token");
