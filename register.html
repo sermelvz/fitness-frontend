@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register - Fitness App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ui container" style="max-width:400px; margin-top:2em;">
+    <h2 class="ui dividing header">Register</h2>
+    <form class="ui form" id="registerForm">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="username" required>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" required>
+      </div>
+      <div class="field">
+        <label>Display Name</label>
+        <input type="text" id="displayName">
+      </div>
+      <button class="ui primary button" type="submit">Register</button>
+    </form>
+    <div style="margin-top:1em;">
+      <a href="login.html">Already have an account? Login</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ui inverted vertical footer segment" style="margin-top:3em;">
+    <div class="ui center aligned container">
+      © 2025 Melvin Dacion
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = {
+        username: document.getElementById("username").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        displayName: document.getElementById("displayName").value
+      };
+      const result = await register(user);
+      if (result.success) {
+        alert("Registration successful! Please login.");
+        window.location.href = "login.html";
+      } else {
+        alert("Registration failed: " + (result.message || "Unknown error"));
+      }
+    });
+  </script>
+</body>
+</html>

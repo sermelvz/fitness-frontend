@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Fitness App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui/dist/semantic.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Main Container -->
+  <div class="ui container" style="max-width:400px; margin-top:2em;">
+    <h2 class="ui dividing header">Login</h2>
+    <form class="ui form" id="loginForm">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="username" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" required>
+      </div>
+      <button class="ui primary button" type="submit">Login</button>
+    </form>
+    <div style="margin-top:1em;">
+      <a href="register.html">Don’t have an account? Register</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="ui inverted vertical footer segment" style="margin-top:3em;">
+    <div class="ui center aligned container">
+      © 2025 Melvin Dacion
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      const result = await login({ username, password });
+      if (result.token) {
+        window.location.href = "index.html";
+      } else {
+        alert("Login failed: " + (result.message || "Unknown error"));
+      }
+    });
+  </script>
+</body>
+</html>
